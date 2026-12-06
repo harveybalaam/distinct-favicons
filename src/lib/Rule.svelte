@@ -111,7 +111,8 @@
     transition-duration: 200ms;
   }
 
-  .favicon-rule-title:hover > span {
+  .favicon-rule-title:hover > span,
+  .favicon-rule-title:focus > span {
     color: var(--text);
     transform: translate(0.25rem);
   }
