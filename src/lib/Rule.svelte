@@ -5,10 +5,10 @@
   interface RuleProps {
     enabled: boolean;
     name: string;
-    rulePattern: string;
+    pattern: string;
   }
 
-  const { enabled, name, rulePattern }: RuleProps = $props();
+  const { enabled, name, pattern }: RuleProps = $props();
 </script>
 
 <div class="favicon-rule" class:favicon-rule-disabled={!enabled}>
@@ -22,7 +22,7 @@
         <ChevronRightIcon size={16} />
       </span>
     </button>
-    <span class="favicon-rule-pattern">{rulePattern}</span>
+    <span class="favicon-rule-pattern">{pattern}</span>
   </div>
   <Switch
     ariaLabel={`${enabled ? "Disable" : "Enable"} ${name}`}

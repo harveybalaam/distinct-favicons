@@ -1,5 +1,6 @@
 <script lang="ts">
   import { FunnelIcon, PlusIcon } from "@lucide/svelte";
+  import Alert from "./Alert.svelte";
   import Button from "./buttons/Button.svelte";
   import IconButton from "./buttons/IconButton.svelte";
   import Rule from "./Rule.svelte";
@@ -11,8 +12,6 @@
   const handleNewRuleClick = () => {
     nav.push({ name: "create" });
   };
-
-  const rules = getRules();
 </script>
 
 <div class="rules-list">
@@ -33,20 +32,22 @@
     </TitleBar>
     <Search />
   </div>
-  {#await rules}
-    <p>Loading rules...</p>
+  {#await getRules()}
+    <div class="list-container">
+      <p>Loading rules...</p>
+    </div>
   {:then rules}
-    <ul>
-      {#each rules as rule}
+    <ul class="list-container">
+      {#each rules as { enabled, name, pattern }}
         <li>
-          <Rule
-            enabled={rule.enabled}
-            name={rule.name}
-            rulePattern={rule.pattern}
-          />
+          <Rule {enabled} {name} {pattern} />
         </li>
       {/each}
     </ul>
+  {:catch}
+    <div class="list-container">
+      <Alert text="Unable to load saved rules" variant="warning" />
+    </div>
   {/await}
 </div>
 
@@ -67,23 +68,30 @@
     margin-bottom: 0.75rem;
   }
 
-  ul {
+  .list-container {
     display: flex;
     flex-direction: column;
     flex: 1;
-
-    min-height: 0;
-
-    overflow: scroll;
-    scrollbar-width: none;
 
     padding: 0.25rem;
     margin: 0;
 
     border-radius: 1.25rem;
     border: 1px solid var(--border);
+  }
+
+  ul.list-container {
+    min-height: 0;
+
+    overflow: scroll;
+    scrollbar-width: none;
 
     list-style: none;
+  }
+
+  div.list-container {
+    align-items: center;
+    justify-content: center;
   }
 
   li {

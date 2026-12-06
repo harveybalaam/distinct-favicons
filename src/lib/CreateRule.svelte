@@ -1,5 +1,6 @@
 <script lang="ts">
   import Select, { type SelectOption } from "./inputs/Select.svelte";
+  import Alert from "./Alert.svelte";
   import Button from "./buttons/Button.svelte";
   import ColourPicker from "./inputs/ColourPicker.svelte";
   import { CreateRuleSchema } from "../schemas/rule";
@@ -8,8 +9,8 @@
   import TextInput from "./inputs/TextInput.svelte";
   import TitleBar from "./TitleBar.svelte";
   import { buildRule } from "../utils/build-rule";
-  import { getRules } from "../utils/get-rules";
   import { nav } from "../utils/nav.svelte";
+  import { saveRule } from "../utils/save-rule";
 
   const alterationTypes: SelectOption[] = [
     {
@@ -22,29 +23,33 @@
     },
   ] as const;
 
+  let formError = $state("");
+
   const handleOnSubmit = async (
     event: SubmitEvent & { currentTarget: EventTarget & HTMLFormElement },
   ) => {
     event.preventDefault();
+    const form = event.currentTarget;
 
-    const rawRuleData = Object.fromEntries(new FormData(event.currentTarget));
-
-    const result = CreateRuleSchema.safeParse(rawRuleData);
+    const result = CreateRuleSchema.safeParse(
+      Object.fromEntries(new FormData(form)),
+    );
     if (!result.success) {
+      formError =
+        "Unable to create rule, please check all fields and try again";
       return;
     }
 
-    const rules = await getRules();
-
-    const newRule = buildRule(result.data);
-    await browser.storage.local.set({ rules: [...rules, newRule] });
-
+    await saveRule(buildRule(result.data));
     nav.back();
   };
 </script>
 
 <div class="create-rule">
   <TitleBar title="Create Rule" useBackButton />
+  {#if formError}
+    <Alert text={formError} variant="error" />
+  {/if}
   <span class="form-hint">Fields marked with <span>*</span> are required</span>
   <form action="" name="create-rule" onsubmit={handleOnSubmit}>
     <div class="form-body">
