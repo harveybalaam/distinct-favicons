@@ -92,9 +92,9 @@
 
     background: none;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: 0.375rem;
 
-    outline-offset: 2px;
+    outline-offset: 1px !important;
   }
 
   .favicon-rule-title:hover {
